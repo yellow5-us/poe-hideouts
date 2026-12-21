@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+# Hideout files stay byte-for-byte as the game wrote them (UTF-8 with BOM),
+# so they import exactly as exported. Still shown as text in diffs.
+*.hideout -text diff linguist-language=JSON
