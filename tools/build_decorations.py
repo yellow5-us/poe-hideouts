@@ -9,6 +9,9 @@ files as CSV after each patch. For every hideout decoration this keeps:
 - vendor: true if an in-game vendor sells it, false if it has to be owned
           some other way (bought in the shop, or earned, like a trophy)
 
+Pets are included too: a hideout can hold them. A pet that isn't also in the
+decoration table is a shop item.
+
 Usage: tools/build_decorations.py [dat-export commit or branch, default HEAD]
 Standard library only.
 """
@@ -17,11 +20,13 @@ import csv
 import io
 import json
 import pathlib
+import re
 import sys
 import urllib.request
 
 REPO = "repoe-fork/dat-export"
 GAMES = {"poe": "version.txt", "poe2": "version2.txt"}
+PET = re.compile(r"^Metadata/Items/Pets?/")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 csv.field_size_limit(1 << 30)
@@ -57,6 +62,10 @@ def build(commit, game, version_file):
             "name": mtx["Name"],
             "vendor": d["IsNonMasterDoodad"] != "1",
         })
+    known = {x["hash"] for x in decorations}
+    for mtx in mtx_types:
+        if PET.match(mtx["Id"]) and int(mtx["HASH32"]) not in known:
+            decorations.append({"hash": int(mtx["HASH32"]), "name": mtx["Name"], "vendor": False})
     decorations.sort(key=lambda x: x["hash"])
 
     hashes = [x["hash"] for x in decorations]
