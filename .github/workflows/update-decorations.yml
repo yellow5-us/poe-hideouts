@@ -1,0 +1,44 @@
+name: Update decorations
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update-decorations
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: update-decorations
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rebuild the lookup and every template's metadata
+        run: |
+          python3 tools/build_decorations.py
+          python3 tools/templates.py write
+          python3 tools/templates.py check
+
+      - name: Open or update the PR
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes."
+            exit 0
+          fi
+          version() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["game_version"])' "$1"; }
+          title="Update decorations (PoE $(version data/poe/decorations.json), PoE 2 $(version data/poe2/decorations.json))"
+          python3 .github/scripts/commit_changes.py "$BRANCH" "$title"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            echo "Updated the open PR."
+          elif ! gh pr create --head "$BRANCH" --title "$title" \
+              --body "The game data changed. This rebuilds data/ and each template's .json from it."; then
+            echo "::error::Actions can't open PRs here. Open it yourself: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+            exit 1
+          fi
