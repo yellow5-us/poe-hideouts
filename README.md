@@ -27,5 +27,6 @@ poe2/felled/cozy-library/cozy-library.json
 
 - `tools/templates.py write <folder>` writes a template's `.json`.
 - `tools/templates.py check` checks every template. Pull requests run it too.
+- `poe2/README.md` holds notes for building PoE 2 templates.
 - `data/` lists every decoration and whether vendors sell it.
   It's rebuilt weekly from the game's files by `tools/build_decorations.py`.
