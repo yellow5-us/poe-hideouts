@@ -4,7 +4,7 @@
 Layout: <game>/<hideout>/<template>/ holding exactly <template>.hideout and
 <template>.json, where <game> is poe or poe2 and <hideout> is the base
 hideout's name in lowercase with hyphens and without the word "Hideout"
-(Felled Hideout -> felled).
+(Felled Hideout -> felled). A README.md may sit in <game>/ and in <game>/<hideout>/.
 
 The .json says whether the template needs decorations that in-game vendors
 don't sell (shop items, or earned ones like trophies), worked out from
@@ -134,6 +134,8 @@ def check():
         lookup_names = load_lookup(game)[1]
         for path in sorted(base.rglob("*")):
             depth = len(path.relative_to(base).parts)
+            if path.is_file() and depth in (1, 2) and path.name == "README.md":
+                continue
             if path.is_file() and depth != 3:
                 problems.error(path, f"files go in {game}/<hideout>/<template>/")
             elif path.is_dir() and depth <= 2 and not NAME.match(path.name):
