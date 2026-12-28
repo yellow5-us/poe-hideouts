@@ -1,6 +1,6 @@
 {
   "game_version": "3.30.0.9.2",
-  "source": "https://github.com/repoe-fork/dat-export/tree/11785c741c46677bf69599ec811ec50246f3d1e1",
+  "source": "https://github.com/repoe-fork/dat-export/tree/bf1623fedaa7e8610e997bfe9577735e69580995",
   "decorations": [
     {"hash": 2238929, "name": "Prison Bunk", "vendor": true},
     {"hash": 4824087, "name": "Labyrinth Plaque", "vendor": true},
